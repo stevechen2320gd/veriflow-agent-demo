@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriFlow — Production E-Commerce AI Support &amp; Ops Agent Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Live Telemetry -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">VF</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">VeriFlow</span>
+            <span class="brand-tag">AI Support &amp; Ops Agent</span>
+            <span class="arch-pill">Loop + Verifier Gate</span>
+          </div>
+          <p class="brand-subtitle">Sanitized Production Architecture Demo · Built by Steve Chen (Ex-IBM Silicon Valley)</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Live Agent Telemetry">
+        <div class="kpi-item">
+          <span class="kpi-label">Auto-Resolved</span>
+          <span class="kpi-value" id="kpi-auto-resolved">86.0%</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Verified Accuracy</span>
+          <span class="kpi-value" id="kpi-accuracy">96.4%</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Avg Draft Time</span>
+          <span class="kpi-value" id="kpi-avg-draft">1.2s</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Est. Labor Saved</span>
+          <span class="kpi-value kpi-accent" id="kpi-monthly-saved">$4,200/mo</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-demo">Reset Demo</button>
+      </div>
+    </header>
+
+    <!-- 3-Pane Workspace -->
+    <main class="workspace">
+      <!-- Left Pane: Ticket Queue & Custom Tester -->
+      <aside class="pane pane-left">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Live Inbox Queue</h2>
+            <span class="count-badge" id="queue-count-badge">4</span>
+          </div>
+          <span class="pane-hint">Shopify + Gorgias</span>
+        </div>
+
+        <div class="ticket-list" id="ticket-queue-list" role="listbox" aria-label="Customer tickets">
+          <!-- Populated by app.js -->
+        </div>
+
+        <form class="custom-tester" id="custom-ticket-form">
+          <div class="custom-tester-header">
+            <span class="custom-title">Test Custom Ticket</span>
+            <span class="custom-badge">Live Simulator</span>
+          </div>
+          <input
+            type="text"
+            id="custom-order-input"
+            class="input-control"
+            placeholder="Order # or amount (e.g. #SH-51020, $45)"
+            value="#SH-51020 ($49)"
+          >
+          <textarea
+            id="custom-message-input"
+            class="input-control textarea-sm"
+            rows="3"
+            placeholder="Paste any customer email (WISMO, defect, or high-value refund)..."
+          ></textarea>
+          <button type="submit" class="btn btn-secondary btn-full" id="btn-test-custom">
+            Add &amp; Run Agent
+          </button>
+        </form>
+      </aside>
+
+      <!-- Center Pane: Thread & Human-in-the-Loop Composer -->
+      <section class="pane pane-center">
+        <div class="customer-strip">
+          <div class="customer-identity">
+            <div class="customer-name-row">
+              <h2 id="customer-name">—</h2>
+              <span class="tier-badge" id="customer-tier">—</span>
+            </div>
+            <div class="customer-meta">
+              <span>LTV: <strong id="customer-ltv" class="mono">$0</strong></span>
+              <span class="dot">·</span>
+              <span>Order: <strong id="customer-order-id" class="mono">#—</strong></span>
+              <span class="dot">·</span>
+              <span>Shopify: <strong id="customer-shopify-status">—</strong></span>
+            </div>
+          </div>
+          <span class="status-pill" id="ticket-status-pill">Pending</span>
+        </div>
+
+        <div class="thread-area">
+          <article class="message-card">
+            <div class="message-meta">
+              <strong id="ticket-subject">—</strong>
+              <span id="ticket-timestamp" class="mono">—</span>
+            </div>
+            <p class="message-body" id="ticket-body">—</p>
+          </article>
+
+          <div class="pipeline-bar">
+            <button type="button" class="btn btn-primary" id="btn-run-pipeline">
+              Run Agent Pipeline
+            </button>
+            <div class="pipeline-progress hidden" id="pipeline-progress-banner">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="pipeline-progress-text">Running Loop &amp; Verifier Gate...</span>
+            </div>
+          </div>
+
+          <div class="composer-card" id="composer-section">
+            <div class="composer-header">
+              <div>
+                <h3>Human-in-the-Loop Action Composer</h3>
+                <p class="composer-sub">Agent proposes tool calls &amp; draft reply. Nothing executes until approved.</p>
+              </div>
+              <span class="diff-pill hidden" id="edit-diff-indicator">Edited · Logged for RSI</span>
+            </div>
+
+            <div class="actions-block">
+              <span class="block-label">Proposed Tool Actions (Toggle before executing)</span>
+              <div class="action-chips" id="action-chips-container">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+
+            <div class="reply-block">
+              <label for="reply-textarea" class="block-label">Verified Draft Response (Editable)</label>
+              <textarea
+                id="reply-textarea"
+                class="reply-textarea"
+                rows="7"
+                placeholder="Click 'Run Agent Pipeline' to generate a schema-verified draft..."
+              ></textarea>
+            </div>
+
+            <div class="composer-footer">
+              <button type="button" class="btn btn-secondary" id="btn-escalate-human">
+                Escalate to Senior Agent
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-approve-execute">
+                Approve &amp; Execute
+              </button>
+            </div>
+
+            <div class="approval-toast hidden" id="approval-toast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Production Agent Trace (Loop + Verifier Gate) -->
+      <aside class="pane pane-right">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Agent Execution Trace</h2>
+          </div>
+          <span class="pane-hint">Audit &amp; Guardrails</span>
+        </div>
+
+        <div class="trace-empty" id="trace-empty-state">
+          <div class="trace-empty-box">
+            <strong>Pipeline Idle</strong>
+            <p>Click <code>Run Agent Pipeline</code> to inspect the 4-stage Loop execution, live Shopify/Carrier tool lookups, and independent Verifier Gate checks.</p>
+          </div>
+        </div>
+
+        <div class="trace-steps hidden" id="trace-steps-container">
+          <!-- Step 1: Structured Intent & Schema -->
+          <div class="trace-card" id="trace-step-1">
+            <div class="trace-card-head">
+              <span class="step-index">01</span>
+              <span class="step-title">Structured Intent &amp; Schema</span>
+              <span class="step-tag mono">JSON Schema</span>
+            </div>
+            <pre class="code-block mono" id="trace-schema-json">{}</pre>
+          </div>
+
+          <!-- Step 2: Live Tool Calls -->
+          <div class="trace-card" id="trace-step-2">
+            <div class="trace-card-head">
+              <span class="step-index">02</span>
+              <span class="step-title">Live Tool Lookups</span>
+              <span class="step-tag mono">MCP / API</span>
+            </div>
+            <div class="tool-list" id="trace-tool-calls"></div>
+          </div>
+
+          <!-- Step 3: Independent Verifier Gate -->
+          <div class="trace-card" id="trace-step-3">
+            <div class="trace-card-head">
+              <span class="step-index">03</span>
+              <span class="step-title">Independent Verifier Gate</span>
+              <span class="verifier-pill" id="verifier-badge">PASS</span>
+            </div>
+            <div class="confidence-row">
+              <span class="confidence-label">Confidence Score</span>
+              <div class="confidence-track">
+                <div class="confidence-fill" id="verifier-confidence-fill"></div>
+              </div>
+              <span class="confidence-val mono" id="verifier-confidence-score">0%</span>
+            </div>
+            <ul class="verifier-checks" id="verifier-checks-list"></ul>
+          </div>
+
+          <!-- Step 4: Audit & RSI Feedback Loop -->
+          <div class="trace-card" id="trace-step-4">
+            <div class="trace-card-head">
+              <span class="step-index">04</span>
+              <span class="step-title">Audit &amp; RSI Feedback Loop</span>
+              <span class="step-tag mono">Eval Flywheel</span>
+            </div>
+            <p class="rsi-note" id="rsi-feedback-note">
+              Waiting for operator decision. Any manual edit diff or escalation is captured into the weekly evaluation dataset.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
